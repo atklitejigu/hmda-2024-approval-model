@@ -64,7 +64,7 @@ st.image(str(CHARTS / f"interactions_{tag}.png"), width=900)
 st.subheader("Odds ratios")
 table = df.set_index("clean_var")[["odds_ratio"]].rename(columns={"odds_ratio": "Odds ratio"})
 table.index.name = "Variable"
-st.dataframe(table.style.format("{:.3f}"), width="stretch")
+st.dataframe(table.style.format("{:.3f}"), width="stretch", height=35 * (len(table) + 1) + 3)
 st.caption("Comparison groups: White applicants with income under $75K. Race effects apply at "
            "income under $75K; interaction terms show how the gap changes at higher incomes.")
 

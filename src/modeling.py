@@ -34,7 +34,7 @@ def plot_odds_ratios(results, filename, include_interactions=False):
     odds = odds[is_interaction if include_interactions else ~is_interaction].sort_values()
 
     plt.figure(figsize=(10, 8))
-    plt.barh([clean_variable_name(v) for v in odds.index], odds.values)
+    plt.barh([clean_variable_name(v).replace("$", r"\$") for v in odds.index], odds.values)
     plt.axvline(1, linestyle="--", color="grey")
     plt.title("Odds ratios" + (" (race x income interactions)" if include_interactions
                                else " (main effects)"))

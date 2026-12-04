@@ -214,3 +214,5 @@ __pycache__/
 *.pyc
 .Rhistory
 data/
+.agents/
+.claude/
