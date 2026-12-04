@@ -3,8 +3,8 @@
 Dep. Variable:          approval_flag   No. Observations:                75890
 Model:                          Logit   Df Residuals:                    75857
 Method:                           MLE   Df Model:                           32
-Date:                Thu, 26 Mar 2026   Pseudo R-squ.:                 0.09332
-Time:                        16:29:05   Log-Likelihood:                -35713.
+Date:                Fri, 04 Dec 2026   Pseudo R-squ.:                 0.09332
+Time:                        12:36:55   Log-Likelihood:                -35713.
 converged:                       True   LL-Null:                       -39389.
 Covariance Type:            nonrobust   LLR p-value:                     0.000
 ==============================================================================================================================================================================================

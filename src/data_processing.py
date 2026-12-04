@@ -1,114 +1,68 @@
-import sys
-from pathlib import Path
+"""Clean the 2024 HMDA file. Run from the project root: python3 -m src.data_processing"""
 import numpy as np
-
-# Add project root to Python path
-sys.path.append(str(Path(__file__).resolve().parents[1]))
-
 import pandas as pd
-from src.config import DATA_RAW, DATA_PROCESSED
+
+from src.config import DATA_PROCESSED, DATA_RAW
+
+RAW_FILE = "hmda2024_dcmetro.csv"
 
 
 def load_raw_data(filename):
-    file_path = DATA_RAW / filename
-    df = pd.read_csv(file_path)
-    return df
+    return pd.read_csv(DATA_RAW / filename)
 
 
 def create_approval_flag(df):
-    # 1 = originated, 2 = approved but not accepted
+    """Keep decided applications. Approved = originated (1) or approved, not accepted (2)."""
     df = df[df["action_taken"].isin([1, 2, 3])].copy()
     df["approval_flag"] = df["action_taken"].isin([1, 2]).astype(int)
     return df
 
 
 def create_income_bins(df):
-    print("Creating income bins...")
-
-    # Step 1: Clean income
-    df["income_clean"] = df["income"]
-    df.loc[df["income_clean"] <= 0, "income_clean"] = np.nan
-
-    # Step 2: Define bins (HMDA uses thousands)
-    bins = [0, 75, 150, 250, np.inf]
-    labels = ["<$75K", "$75K-$150K", "$150K-$250K", "$250K+"]
-
-    df["income_bin"] = pd.cut(
-        df["income_clean"],
-        bins=bins,
-        labels=labels,
-        right=False
-    )
-
-    # Step 3: Add Unknown category
-    df["income_bin"] = df["income_bin"].cat.add_categories(["Unknown"])
-    df["income_bin"] = df["income_bin"].fillna("Unknown")
-
+    """Income bins in thousands; missing or non positive income becomes Unknown."""
+    income = df["income"].where(df["income"] > 0)
+    df["income_bin"] = pd.cut(income, bins=[0, 75, 150, 250, np.inf],
+                              labels=["<$75K", "$75K-$150K", "$150K-$250K", "$250K+"],
+                              right=False)
+    df["income_bin"] = df["income_bin"].cat.add_categories(["Unknown"]).fillna("Unknown")
     return df
 
-    # Handle missing income explicitly
-    df["income_bin"] = df["income_bin"].cat.add_categories("Unknown")
-    df["income_bin"] = df["income_bin"].fillna("Unknown")
-
-    return df
 
 def create_income_flag(df):
-    print("Creating income flag...")
-
     df["income_flag"] = "Valid"
-
     df.loc[df["income"].isna(), "income_flag"] = "Missing"
     df.loc[df["income"] == 0, "income_flag"] = "Zero"
     df.loc[df["income"] < 0, "income_flag"] = "Negative"
-
     return df
+
 
 def create_log_loan_amount(df):
-    print("Creating log loan amount...")
-
-    df["loan_amount_clean"] = df["loan_amount"]
-    df.loc[df["loan_amount_clean"] <= 0, "loan_amount_clean"] = np.nan
-
-    df["log_loan_amount"] = np.log(df["loan_amount_clean"])
-
+    df["log_loan_amount"] = np.log(df["loan_amount"].where(df["loan_amount"] > 0))
     return df
 
-def clean_race(df):
 
-    race_labels = {
+def clean_race(df):
+    labels = {
         "Black or African American": "Black",
         "2 or more minority races": "Mixed minority",
         "Native Hawaiian or Other Pacific Islander": "Pacific Islander",
-        "American Indian or Alaska Native": "Native American"
+        "American Indian or Alaska Native": "Native American",
     }
+    df["race_cat"] = df["derived_race"].replace(labels)
+    return df[df["race_cat"] != "Free Form Text Only"]
 
-    df["race_cat"] = df["derived_race"].replace(race_labels)
-
-    # remove free form
-    df = df[~df["race_cat"].isin(["Free Form Text Only"])]
-
-    return df
 
 def main():
-    print("Loading HMDA raw dataset...")
-
-    df = load_raw_data("hmda2024_dcmetro.csv")
-
+    df = load_raw_data(RAW_FILE)
     df = create_approval_flag(df)
-
-    df = create_income_bins(df)        # ✅ UPDATED
-
-    df=create_income_flag(df)
-    
-    df=create_log_loan_amount(df)
-
+    df = create_income_bins(df)
+    df = create_income_flag(df)
+    df = create_log_loan_amount(df)
     df = clean_race(df)
-
-    print("Saving processed dataset...")
-
-    df.to_csv(DATA_PROCESSED / "hmda_2024_dcmetro_clean.csv", index=False)
-
-    print("Dataset saved successfully.")
+    DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
+    out = DATA_PROCESSED / "hmda_2024_dcmetro_clean.csv"
+    df.to_csv(out, index=False)
+    print(f"Saved {len(df):,} rows to {out}")
 
 
 if __name__ == "__main__":

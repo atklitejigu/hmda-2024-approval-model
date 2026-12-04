@@ -1,241 +1,79 @@
-import streamlit as st
+"""Streamlit app for the 2024 HMDA approval model. Run: streamlit run streamlit_app.py"""
+from pathlib import Path
+
 import pandas as pd
-from pathlib import Path
+import streamlit as st
 
-from pathlib import Path
+from src.insights import clean_variable_name
 
-BASE_DIR = Path(__file__).resolve().parent
-OUTPUTS = BASE_DIR / "outputs"
-CHARTS = OUTPUTS / "charts"
-RESULTS = OUTPUTS / "model_results"
-
-# -----------------------------
-# Cleaner (FINAL VERSION)
-# -----------------------------
-def clean_variable_name(var):
-
-    # -----------------------------
-    # 1. REMOVE RAW MODEL SYNTAX (ADD HERE 👇)
-    # -----------------------------
-    var = var.replace("C(", "")
-    var = var.replace(")", "")
-    var = var.replace("Treatment(reference='<75K')", "")
-    var = var.replace("Treatment(reference='White')", "")
-    var = var.replace("income_bin", "")
-    var = var.replace("race_cat", "")
-    var = var.replace("[T.", "")
-    var = var.replace("]", "")
-    var = var.strip()
+RESULTS = Path(__file__).resolve().parent / "outputs" / "model_results"
+CHARTS = Path(__file__).resolve().parent / "outputs" / "charts"
+MODELS = {
+    "All applications": "full",
+    "Excluding unknown income": "no_unknown",
+}
 
 
-    # -----------------------------
-    # 2. HANDLE INTERACTIONS (KEEP THIS)
-    # -----------------------------
-    if ":" in var:
-        parts = var.split(":")
-        parts = [p.strip() for p in parts]
-        var = " & ".join(parts)
-
-
-    # -----------------------------
-    # 3. FORMAT LABELS (IMPROVE READABILITY)
-    # -----------------------------
-    if "$" in var:
-        var = f"Income {var}"
-    elif any(r in var.lower() for r in ["asian", "black", "pacific", "native", "mixed", "joint"]):
-        var = f"Race: {var}"
-
-
-    # -----------------------------
-    # 4. FINAL CLEANUP
-    # -----------------------------
-    var = var.replace("-", "–")
-
-    return var
-    
-
-# AI Section
 def answer_question(query, df):
+    """Answer common questions from the odds ratios using preset rules."""
     query = query.lower()
+    race = df[df["clean_var"].str.startswith("Race: ")
+              & (df["clean_var"] != "Race: Race Not Available")]
+    income = df[df["clean_var"].str.startswith("Income: ")]
 
-    # -------------------------
-    # Income
-    # -------------------------
     if "income" in query:
-        max_or = round(df[df["clean_var"].str.contains("Income")]["odds_ratio"].max(), 2)
-        return f"Applicants in higher income brackets have significantly higher approval likelihood, with odds increasing up to {max_or} times compared to the baseline group."
-
-    # -------------------------
-    # Race / disparities
-    # -------------------------
-    if "race" in query or "disparity" in query:
-        lowest = df.sort_values("odds_ratio").iloc[0]
-        reduction = round((1 - lowest["odds_ratio"]) * 100, 1)
-        return f"{lowest['clean_var']} exhibits the largest disparity, with approximately {reduction}% lower approval odds relative to the reference group."
-
-    # -------------------------
-    # Interaction effects
-    # -------------------------
+        top = income.loc[income["odds_ratio"].idxmax()]
+        return (f"Among White applicants, income {top['clean_var'].removeprefix('Income: ')} has the highest approval "
+                f"odds, {top['odds_ratio']:.2f} times those of income under $75K.")
+    if "race" in query or "disparit" in query:
+        low = race.loc[race["odds_ratio"].idxmin()]
+        return (f"At income under $75K, {low['clean_var'].removeprefix('Race: ')} applicants have "
+                f"the lowest approval odds relative to White applicants: odds ratio "
+                f"{low['odds_ratio']:.2f}, about {(1 - low['odds_ratio']) * 100:.0f}% lower odds. "
+                "Small groups have wide confidence intervals; see the full model output. "
+                "Other income levels add the interaction terms.")
     if "interaction" in query or "difference" in query:
-        return "Interaction effects show that increases in income do not lead to uniform improvements in approval odds across all groups, suggesting structural differences in how approval outcomes scale with borrower characteristics."
-    # -------------------------
-    # Loan size
-    # -------------------------
+        black = df[df["clean_var"].str.startswith("Black, income")]
+        return ("Interaction terms show whether the race gap changes with income. For Black "
+                "applicants they range from "
+                f"{black['odds_ratio'].min():.2f} to {black['odds_ratio'].max():.2f}; values "
+                "below 1 mean a wider gap than at income under $75K.")
     if "loan" in query:
-        loan = df[df["clean_var"] == "Loan Size"]
-        if not loan.empty:
-            val = round(loan["odds_ratio"].iloc[0], 2)
-            return f"Larger loan amounts are associated with higher approval likelihood, with odds increasing by approximately {val} times."
+        loan = df.loc[df["clean_var"] == "Loan amount (log)", "odds_ratio"].iloc[0]
+        return (f"A one unit increase in log loan amount (roughly 2.7 times the loan size) "
+                f"multiplies approval odds by {loan:.2f}.")
+    return "Try a question about income, race disparities, interactions or loan size."
 
-    # -------------------------
-    # Default fallback
-    # -------------------------
-    return "Try asking about income effects, racial disparities, loan size, or interaction effects."
 
-# -----------------------------
-# Paths
-# -----------------------------
-BASE_DIR = Path(__file__).resolve().parent
-OUTPUTS = BASE_DIR / "outputs"
-CHARTS = OUTPUTS / "charts"
-RESULTS = OUTPUTS / "model_results"
+st.set_page_config(page_title="HMDA 2024 Approval Model", layout="wide")
+st.title("Mortgage approval by race and income: 2024 HMDA, DC metro")
+st.caption("Logistic regression of approval on race, income band, their interaction and loan size.")
 
-st.set_page_config(page_title="AI Housing Market Analyst", layout="wide")
+choice = st.radio("Sample", list(MODELS), horizontal=True)
+tag = MODELS[choice]
 
-st.title("🏠 AI Housing Market Analyst")
-st.markdown("Mortgage approval modeling with automated insights")
+df = pd.read_csv(RESULTS / f"odds_{tag}.csv")
+df = df[df["variable"] != "Intercept"].copy()
+df["clean_var"] = df["variable"].apply(clean_variable_name)
 
-# -----------------------------
-# DEBUG (TEMPORARY)
-# -----------------------------
-st.write("BASE_DIR:", BASE_DIR)
-st.write("Outputs exists:", OUTPUTS.exists())
-st.write("Charts exists:", CHARTS.exists())
-st.write("Results exists:", RESULTS.exists())
+st.subheader("Main effects")
+st.image(str(CHARTS / f"main_effects_{tag}.png"), width=900)
+st.subheader("Race x income interactions")
+st.image(str(CHARTS / f"interactions_{tag}.png"), width=900)
 
-# -----------------------------
-# Model selection
-# -----------------------------
-model_choice = st.radio(
-    "Select Model",
-    ["Full Data", "Exclude Unknown Income"]
-)
+st.subheader("Odds ratios")
+table = df.set_index("clean_var")[["odds_ratio"]].rename(columns={"odds_ratio": "Odds ratio"})
+table.index.name = "Variable"
+st.dataframe(table.style.format("{:.3f}"), width="stretch")
+st.caption("Comparison groups: White applicants with income under $75K. Race effects apply at "
+           "income under $75K; interaction terms show how the gap changes at higher incomes.")
 
-if model_choice == "Full Data":
-    main_chart = CHARTS / "main_effects_full.png"
-    interaction_chart = CHARTS / "interactions_full.png"
-    odds_file = RESULTS / "odds_ratios_full.csv"
-    log_file = RESULTS / "logit_full_with_interaction.txt"
-else:
-    main_chart = CHARTS / "main_effects_no_unknown.png"
-    interaction_chart = CHARTS / "interactions_no_unknown.png"
-    odds_file = RESULTS / "odds_no_unknown.csv"
-    log_file = RESULTS / "logit_no_unknown_with_interaction.txt"
+with st.expander("Full model output"):
+    st.text((RESULTS / f"logit_{tag}_with_interaction.txt").read_text())
 
-# -----------------------------
-# Load data ONCE (IMPORTANT)
-# -----------------------------
-df = None
-
-if odds_file.exists():
-    df = pd.read_csv(odds_file)
-    st.write("Loaded odds file:", odds_file)
-
-    df["clean_var"] = df["variable"].apply(clean_variable_name)
-    df = df[~df["variable"].str.contains("Intercept")]
-
-else:
-    st.error(f"Missing odds file: {odds_file}")
-    st.stop()
-
-# -----------------------------
-# Charts
-# -----------------------------
-st.subheader("📊 Main Effects")
-
-if main_chart.exists():
-    st.image(str(main_chart))
-else:
-    st.error(f"Missing chart: {main_chart}")
-
-st.subheader("🔗 Interaction Effects")
-
-if interaction_chart.exists():
-    st.image(str(interaction_chart))
-else:
-    st.error(f"Missing chart: {interaction_chart}")
-
-# -----------------------------
-# Odds Ratios Table
-# -----------------------------
-st.subheader("📈 Odds Ratios")
-
-if df is not None:
-    st.dataframe(df)
-else:
-    st.warning("Odds ratio file not found")
-
-# -----------------------------
-# Model Summary
-# -----------------------------
-st.subheader("📄 Model Summary")
-
-if log_file.exists():
-    with open(log_file, "r") as f:
-        st.text(f.read())
-else:
-    st.error(f"Missing model summary: {log_file}")
-
-# -----------------------------
-# Key Takeaways (Executive Layer)
-# -----------------------------
-st.markdown("### 📌 Key Takeaways")
-
-st.write("""
-- Income is the strongest predictor of mortgage approval  
-- Higher income levels increase approval odds by roughly 2.5x to 3x  
-- Race effects persist even after controlling for income  
-- Higher income does not fully offset disparities across groups  
-- Loan size also contributes positively to approval likelihood  
-""")
-
-# -----------------------------
-# Insights
-# -----------------------------
-st.subheader("🧠 Key Insights")
-
-if df is not None:
-
-    df_sorted = df.sort_values("odds_ratio", ascending=False)
-
-    # Reduce redundancy
-    top_positive = df_sorted.head(3)
-    top_negative = df_sorted.tail(3)
-
-    st.markdown("### 🚀 Strongest Positive Effects")
-
-    # Add summary instead of repetition
-    st.write("Higher income groups consistently show 2.5x–3x higher approval odds relative to baseline.")
-
-    for _, row in top_positive.iterrows():
-        st.write(f"{row['clean_var']}: approval odds are {round(row['odds_ratio'],2)}x higher than baseline")
-
-    st.markdown("### ⚠️ Strongest Negative Effects")
-
-    for _, row in top_negative.iterrows():
-        reduction = round((1 - row['odds_ratio']) * 100, 1)
-        st.write(f"{row['clean_var']}: approximately {reduction}% lower approval odds (OR={round(row['odds_ratio'],2)})")
-
-else:
-    st.warning("No insights available")
-
-st.markdown("### 🤖 Ask the Model")
-
-query = st.text_input("Ask about income, race disparities, or approval drivers:")
-
+st.subheader("Ask about the results")
+st.caption("Answers are computed from the odds ratios above using preset rules, "
+           "not a language model.")
+query = st.text_input("Ask about income, race disparities, interactions or loan size:")
 if query:
-    response = answer_question(query, df)
-
-    # 🔽 REPLACE DISPLAY WITH THIS
-    st.markdown("### 🤖 AI Insight")
-    st.success(response)
+    st.info(answer_question(query, df))

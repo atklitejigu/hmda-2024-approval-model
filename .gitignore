@@ -212,3 +212,5 @@ __marimo__/
 # Python cache
 __pycache__/
 *.pyc
+.Rhistory
+data/

@@ -1,44 +1,35 @@
-import pandas as pd
-from src.streamlit_app import clean_variable_name  # adjust if needed
+"""Readable labels and rule-based insights from the saved odds ratios."""
+import re
 
-def generate_insights(odds_df):
+RACE = r"C\(race_cat, Treatment\(reference='White'\)\)\[T\.(.+?)\]"
+INCOME = r"C\(income_bin, Treatment\(reference='<\$75K'\)\)\[T\.(.+?)\]"
 
-    insights = []
 
-    # Remove intercept
-    df = odds_df[~odds_df["variable"].str.contains("Intercept")].copy()
+def _income(level):
+    return level.replace("-", " to ").replace("$250K+", "over $250K")
 
-    # -------------------------
-    # CLEAN VARIABLE NAMES
-    # -------------------------
+
+def clean_variable_name(var):
+    """Turn a statsmodels term into a plain label."""
+    race = re.search(RACE, var)
+    income = re.search(INCOME, var)
+    if race and income:
+        return f"{race.group(1)}, income {_income(income.group(1))}"
+    if race:
+        return f"Race: {race.group(1)}"
+    if income:
+        return f"Income: {_income(income.group(1))}"
+    return {"log_loan_amount": "Loan amount (log)"}.get(var, var)
+
+
+def generate_insights(odds_df, n=5):
+    """List the largest positive and negative effects, labels cleaned."""
+    df = odds_df[odds_df["variable"] != "Intercept"].copy()
     df["clean_var"] = df["variable"].apply(clean_variable_name)
-
-    # -------------------------
-    # REMOVE DUPLICATES
-    # -------------------------
     df = df.sort_values("odds_ratio", ascending=False)
-    df = df.drop_duplicates(subset="clean_var", keep="first")
 
-    # -------------------------
-    # Top positive drivers
-    # -------------------------
-    top_positive = df.head(5)
-
-    for _, row in top_positive.iterrows():
-        insights.append(
-            f"{row['clean_var']} increases approval odds by {round(row['odds_ratio'], 2)}x"
-        )
-
-    # -------------------------
-    # Top negative drivers
-    # -------------------------
-    df_sorted_neg = df.sort_values("odds_ratio")
-
-    top_negative = df_sorted_neg.head(5)
-
-    for _, row in top_negative.iterrows():
-        insights.append(
-            f"{row['clean_var']} decreases approval odds (OR={round(row['odds_ratio'], 2)})"
-        )
-
+    insights = [f"{r.clean_var}: odds ratio {r.odds_ratio:.2f}"
+                for r in df.head(n).itertuples()]
+    insights += [f"{r.clean_var}: odds ratio {r.odds_ratio:.2f}"
+                 for r in df.tail(n).iloc[::-1].itertuples()]
     return insights

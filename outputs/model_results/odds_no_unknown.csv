@@ -1,34 +1,34 @@
-variable,odds_ratio
-Intercept,0.0024195463925733994
-"C(race_cat, Treatment(reference='White'))[T.Asian]",0.5210216183219496
-"C(race_cat, Treatment(reference='White'))[T.Black]",0.6594669882249341
-"C(race_cat, Treatment(reference='White'))[T.Joint]",0.6247959121618996
-"C(race_cat, Treatment(reference='White'))[T.Mixed minority]",0.925185920594128
-"C(race_cat, Treatment(reference='White'))[T.Native American]",0.5563136909601624
-"C(race_cat, Treatment(reference='White'))[T.Pacific Islander]",0.3905127909236179
-"C(race_cat, Treatment(reference='White'))[T.Race Not Available]",0.5538773549316491
-"C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",3.1319027080641875
-"C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",2.929759615466535
-"C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",2.4890734595415687
-"C(race_cat, Treatment(reference='White'))[T.Asian]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",1.1491443931966627
-"C(race_cat, Treatment(reference='White'))[T.Black]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",0.7667553515425338
-"C(race_cat, Treatment(reference='White'))[T.Joint]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",1.4457242334170965
-"C(race_cat, Treatment(reference='White'))[T.Mixed minority]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",0.37229733206183546
-"C(race_cat, Treatment(reference='White'))[T.Native American]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",0.9928438473773143
-"C(race_cat, Treatment(reference='White'))[T.Pacific Islander]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",0.8874604211346576
-"C(race_cat, Treatment(reference='White'))[T.Race Not Available]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",1.0733333499394264
-"C(race_cat, Treatment(reference='White'))[T.Asian]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",1.312618674343013
-"C(race_cat, Treatment(reference='White'))[T.Black]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",0.6586143089038453
-"C(race_cat, Treatment(reference='White'))[T.Joint]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",1.4276848173181895
-"C(race_cat, Treatment(reference='White'))[T.Mixed minority]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",0.3863777759734525
-"C(race_cat, Treatment(reference='White'))[T.Native American]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",0.78059373517462
-"C(race_cat, Treatment(reference='White'))[T.Pacific Islander]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",1.7986101432790815
-"C(race_cat, Treatment(reference='White'))[T.Race Not Available]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",1.218309072473793
-"C(race_cat, Treatment(reference='White'))[T.Asian]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",1.212900115140079
-"C(race_cat, Treatment(reference='White'))[T.Black]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",0.9354553156704855
-"C(race_cat, Treatment(reference='White'))[T.Joint]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",1.9869400117552778
-"C(race_cat, Treatment(reference='White'))[T.Mixed minority]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",0.5262205581282686
-"C(race_cat, Treatment(reference='White'))[T.Native American]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",0.9687677341400031
-"C(race_cat, Treatment(reference='White'))[T.Pacific Islander]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",1.4556474104537402
-"C(race_cat, Treatment(reference='White'))[T.Race Not Available]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",1.161480623816354
-log_loan_amount,1.722356417307504
+variable,coefficient,odds_ratio
+Intercept,-6.02417519746859,0.00241954639257243
+"C(race_cat, Treatment(reference='White'))[T.Asian]",-0.6519637441895196,0.5210216183219514
+"C(race_cat, Treatment(reference='White'))[T.Black]",-0.41632336383963275,0.6594669882249389
+"C(race_cat, Treatment(reference='White'))[T.Joint]",-0.47033022311267375,0.6247959121618958
+"C(race_cat, Treatment(reference='White'))[T.Mixed minority]",-0.07776056642964,0.9251859205941401
+"C(race_cat, Treatment(reference='White'))[T.Native American]",-0.5864229514538326,0.5563136909601674
+"C(race_cat, Treatment(reference='White'))[T.Pacific Islander]",-0.9402945549926827,0.39051279092362357
+"C(race_cat, Treatment(reference='White'))[T.Race Not Available]",-0.5908119977330047,0.5538773549316713
+"C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",1.1416407138095974,3.1319027080641813
+"C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",1.0749203771604003,2.9297596154664873
+"C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",0.9119105366267435,2.489073459541576
+"C(race_cat, Treatment(reference='White'))[T.Asian]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",0.1390176595494373,1.1491443931966425
+"C(race_cat, Treatment(reference='White'))[T.Black]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",-0.26558749649791624,0.7667553515425256
+"C(race_cat, Treatment(reference='White'))[T.Joint]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",0.36861039560242836,1.445724233417086
+"C(race_cat, Treatment(reference='White'))[T.Mixed minority]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",-0.9880624642268371,0.3722973320618283
+"C(race_cat, Treatment(reference='White'))[T.Native American]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",-0.007181880699045105,0.9928438473773064
+"C(race_cat, Treatment(reference='White'))[T.Pacific Islander]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",-0.11939135453162698,0.8874604211346374
+"C(race_cat, Treatment(reference='White'))[T.Race Not Available]:C(income_bin, Treatment(reference='<$75K'))[T.$150K-$250K]",0.07076908635967558,1.0733333499393762
+"C(race_cat, Treatment(reference='White'))[T.Asian]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",0.2720241299431697,1.312618674342988
+"C(race_cat, Treatment(reference='White'))[T.Black]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",-0.4176171830325791,0.658614308903841
+"C(race_cat, Treatment(reference='White'))[T.Joint]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",0.35605412339226167,1.4276848173181882
+"C(race_cat, Treatment(reference='White'))[T.Mixed minority]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",-0.9509396938945319,0.38637777597344575
+"C(race_cat, Treatment(reference='White'))[T.Native American]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",-0.24770044992166804,0.7805937351746126
+"C(race_cat, Treatment(reference='White'))[T.Pacific Islander]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",0.587014224023712,1.7986101432790471
+"C(race_cat, Treatment(reference='White'))[T.Race Not Available]:C(income_bin, Treatment(reference='<$75K'))[T.$250K+]",0.197463891181114,1.2183090724737404
+"C(race_cat, Treatment(reference='White'))[T.Asian]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",0.19301428126225284,1.2129001151400627
+"C(race_cat, Treatment(reference='White'))[T.Black]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",-0.066721899592671,0.9354553156704751
+"C(race_cat, Treatment(reference='White'))[T.Joint]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",0.6865957727542445,1.9869400117552818
+"C(race_cat, Treatment(reference='White'))[T.Mixed minority]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",-0.642034842100245,0.5262205581282559
+"C(race_cat, Treatment(reference='White'))[T.Native American]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",-0.031730392273108414,0.9687677341399964
+"C(race_cat, Treatment(reference='White'))[T.Pacific Islander]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",0.3754507572983587,1.4556474104537378
+"C(race_cat, Treatment(reference='White'))[T.Race Not Available]:C(income_bin, Treatment(reference='<$75K'))[T.$75K-$150K]",0.14969559105414026,1.1614806238163013
+log_loan_amount,0.5436933632803685,1.7223564173075616
