@@ -11,7 +11,7 @@ Does the racial gap in mortgage approval shrink as income rises? This project fi
 
 ## Data
 
-Public 2024 HMDA loan level records for the DC metro area from the [FFIEC Data Browser](https://ffiec.cfpb.gov/data-browser/). The raw and processed files are not included because of their size. Download the file, name it `hmda2024_dcmetro.csv` and place it in `data/raw/`.
+Public 2024 HMDA loan level records for the Arlington, Alexandria, Reston metropolitan division (MSA/MD 11694), part of the DC metro area, from the [FFIEC Data Browser](https://ffiec.cfpb.gov/data-browser/). The raw and processed files are not included because of their size. Download the file, name it `hmda2024_dcmetro.csv` and place it in `data/raw/`.
 
 ## Method
 
