@@ -46,7 +46,7 @@ def answer_question(query, df):
 
 
 st.set_page_config(page_title="HMDA 2024 Approval Model", layout="wide")
-st.title("Mortgage approval by race and income: 2024 HMDA, DC metro")
+st.title("Mortgage approval by race and income: 2024 HMDA, Arlington, Alexandria, Reston Division")
 st.caption("Logistic regression of approval on race, income band, their interaction and loan size.")
 
 choice = st.radio("Sample", list(MODELS), horizontal=True)

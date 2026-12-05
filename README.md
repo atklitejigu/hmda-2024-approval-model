@@ -1,6 +1,6 @@
-# Mortgage Approval by Race and Income: 2024 HMDA, DC Metro
+# Mortgage Approval by Race and Income: 2024 HMDA, Arlington, Alexandria, Reston Division
 
-Does the racial gap in mortgage approval shrink as income rises? This project fits logistic regression models of approval on race, income band, their interaction and loan size, using 2024 Home Mortgage Disclosure Act (HMDA) data for the DC metro area, and presents the results in a Streamlit app.
+Does the racial gap in mortgage approval shrink as income rises? This project fits logistic regression models of approval on race, income band, their interaction and loan size, using 2024 Home Mortgage Disclosure Act (HMDA) data for the Arlington, Alexandria, Reston metropolitan division (MSA/MD 11694), and presents the results in a Streamlit app.
 
 ## Key findings (all applications, 81,352 decisions)
 
